@@ -138,3 +138,7 @@ button.small { padding: 6px 10px; font-size: 13px; }
 .tabs button { font-size: 13px; padding: 8px 4px; }
 
 .mirror-head.avatar-row { flex-direction: row; align-items: center; }
+
+/* 픽셀 아트는 흐리지 않게 */
+.avatar-img, .room-avatar, .pixel { image-rendering: pixelated; }
+.avatar-img { border-radius: 10px; }

@@ -39,6 +39,12 @@ describe('router', () => {
 });
 
 describe('chats', () => {
+  it('제타 탭에 스크립트가 없으면 새로고침을 안내한다', async () => {
+    const deps: HandlerDeps = { getTabInfo: async () => ({ reachable: false }), sendToTab: async () => undefined, now: () => '', newId: () => 'x' };
+    const result = await handleRequest({ type: 'chats/addCurrent', payload: { tabId: 1 } }, deps);
+    expect(result.ok ? null : result.error.message).toContain('새로고침');
+  });
+
   it('제타 채팅을 담고 리더에 시작 신호를 보낸다', async () => {
     const { deps, sent } = makeDeps(`https://zeta-ai.io/ko/rooms/${ROOM}`);
     const result = await handleRequest({ type: 'chats/addCurrent', payload: { tabId: 7 } }, deps);
@@ -118,7 +124,7 @@ describe('data', () => {
     await handleRequest({ type: 'chats/addCurrent', payload: { tabId: 7 } }, deps);
     await handleRequest({ type: 'data/delete', payload: { target: 'all' } }, deps);
     const list = await handleRequest({ type: 'data/list', payload: undefined }, deps);
-    expect(list.ok && list.data).toEqual({ chats: [], hasAnalysis: false, hasAvatar: false, mirrorTurnCount: 0 });
+    expect(list.ok && list.data).toEqual({ chats: [], hasAnalysis: false, hasAvatar: false, mirrorTurnCount: 0, houseItemCount: 0 });
     expect((await read('settings')).apiKey).toBe('abcd1234');
   });
 });

@@ -4,6 +4,7 @@ import type { AppError } from '@/lib/contract/messages';
 import { request } from '@/lib/contract/messages';
 import { AVATAR_LIMITS, type AvatarProfile, type AvatarState } from '@/lib/contract/model';
 import { emblemDataUrl } from '@/lib/avatar/emblem';
+import { toAvatarDataUrl } from '../image';
 import { ErrorBanner } from '../ui';
 
 type Field = 'name' | 'personality' | 'tone' | 'basics' | 'appearance' | 'relationship' | 'setting';
@@ -33,6 +34,20 @@ export function AvatarEditor({ avatar, code, onSaved, onClose }: { avatar: Avata
   const generated = toForm(avatar.generated);
   const [error, setError] = useState<AppError | null>(null);
   const [saved, setSaved] = useState(false);
+  const [image, setImage] = useState(avatar.image);
+
+  const setPhoto = async (file: File | null) => {
+    setError(null);
+    try {
+      const dataUrl = file ? await toAvatarDataUrl(file) : null;
+      const res = await request('avatar/setImage', { image: dataUrl });
+      if (!res.ok) return setError(res.error);
+      setImage(res.data.image);
+      onSaved(res.data);
+    } catch (e) {
+      setError({ code: 'INVALID_INPUT', message: (e as Error).message });
+    }
+  };
 
   const save = async () => {
     setError(null);
@@ -56,10 +71,24 @@ export function AvatarEditor({ avatar, code, onSaved, onClose }: { avatar: Avata
       <div className="avatar-row">
         <img
           className="avatar-img"
-          src={emblemDataUrl(code, { name: form.name || '?', personality: form.personality.split(',').map((p) => p.trim()).filter(Boolean) })}
+          src={image ?? emblemDataUrl(code, { name: form.name || '?', personality: form.personality.split(',').map((p) => p.trim()).filter(Boolean) })}
           alt="아바타 미리보기"
         />
-        <h3>My Avatar 다듬기</h3>
+        <div>
+          <h3>My Avatar 다듬기</h3>
+          <div className="row">
+            <label className="button-like">
+              프로필 사진 올리기
+              <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => void setPhoto(e.target.files?.[0] ?? null)} />
+            </label>
+            {image && (
+              <button className="ghost small" onClick={() => void setPhoto(null)}>
+                캐릭터 얼굴로
+              </button>
+            )}
+          </div>
+          <p className="muted small">사진은 이 브라우저에만 저장되고 AI로 보내지 않아요.</p>
+        </div>
       </div>
       <p className="hint">AI가 만든 아바타는 출발점이에요. 원하는 모습으로 자유롭게 고쳐 보세요.</p>
       {FIELDS.map((f) => {

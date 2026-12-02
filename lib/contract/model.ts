@@ -96,7 +96,12 @@ export interface AvatarState {
   generated: AvatarProfile;
   current: AvatarProfile;
   updatedAt: string;
+  /** 사용자가 올린 프로필 사진 (data URL, 브라우저에만 저장, LLM으로 보내지 않음) */
+  image?: string;
 }
+
+/** 프로필 사진 제한: 256px로 줄인 JPEG/PNG/WebP data URL */
+export const AVATAR_IMAGE_MAX_LENGTH = 400_000;
 
 export interface AnalysisResult {
   id: string;
@@ -120,6 +125,28 @@ export interface MirrorSession {
   avatarUpdatedAt: string;
   turns: MirrorTurn[];
 }
+
+/** My House 추억 아이템 (data-model.md 2.7) */
+export interface MemoryItem {
+  id: string;
+  emoji: string;
+  name: string;
+  description: string;
+  chatId: string;
+  messageKey: string;
+  quote: string;
+}
+
+/** 3×3 방. slots[4]는 아바타 자리라 항상 null */
+export interface HouseState {
+  items: MemoryItem[];
+  slots: (string | null)[];
+  updatedAt: string;
+}
+
+export const HOUSE_SIZE = 9;
+export const HOUSE_CENTER = 4;
+export const MEMORY_LIMITS = { count: 6, name: 20, description: 80, quote: 80 } as const;
 
 export interface Consent {
   provider: ProviderId;
@@ -156,9 +183,10 @@ export interface StoredDataSummary {
   hasAnalysis: boolean;
   hasAvatar: boolean;
   mirrorTurnCount: number;
+  houseItemCount: number;
 }
 
-export type DeleteTarget = 'all' | 'chats' | 'analysis' | 'avatar' | 'mirror' | { chatId: string };
+export type DeleteTarget = 'all' | 'chats' | 'analysis' | 'avatar' | 'mirror' | 'house' | { chatId: string };
 
 /** chrome.storage.local 키 */
 export const STORAGE_KEYS = {
@@ -166,5 +194,6 @@ export const STORAGE_KEYS = {
   analysis: 'zm:analysis',
   avatar: 'zm:avatar',
   mirror: 'zm:mirror',
+  house: 'zm:house',
   settings: 'zm:settings',
 } as const;

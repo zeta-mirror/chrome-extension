@@ -28,8 +28,8 @@ describe.skipIf(!key)('Gemini live', () => {
     const started = Date.now();
     const out = await provider.analyze(input);
     const result = normalizeAnalysis(out.raw, input);
-    console.info('[live] modelVersion=%s elapsedMs=%d code=%s title=%s evidence=%d avatar=%s',
-      out.modelVersion, Date.now() - started, result.zbti.code, result.zbti.title, result.evidence.length, result.avatar.name);
+    console.info('[live] modelVersion=%s elapsedMs=%d code=%s title=%s evidence=%d avatar=%s memories=%s',
+      out.modelVersion, Date.now() - started, result.zbti.code, result.zbti.title, result.evidence.length, result.avatar.name, result.memories.map((m) => m.emoji + m.name).join(' | '));
     expect(result.zbti.code).toMatch(/^[LF][EP][RT][SK]$/);
     expect(result.avatar.personality.length).toBeGreaterThan(0);
   }, 90_000);

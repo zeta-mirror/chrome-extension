@@ -2,8 +2,8 @@
 // analysis, avatar, mirror는 #13, #15, #16에서 채운다.
 import type { RequestPayload, RequestType, ResponseData } from '@/lib/contract/messages';
 import type { ChatSummary, CollectedChat, ProviderId, Settings, SettingsView, StoredDataSummary } from '@/lib/contract/model';
-import { COLLECT_CHAR_LIMIT } from '@/lib/contract/model';
-import { buildPreview, runAnalysis, validateAvatar } from './analysis';
+import { AVATAR_IMAGE_MAX_LENGTH, COLLECT_CHAR_LIMIT } from '@/lib/contract/model';
+import { buildPreview, runAnalysis, validateAvatar, validateSlots } from './analysis';
 import { AppFailure } from './errors';
 import { sendMirrorMessage, startSession } from './mirror';
 import { read, update, write } from './store';
@@ -11,7 +11,8 @@ import { parseZetaChatUrl } from './zeta-url';
 
 /** 테스트에서 바꿔 끼울 수 있는 브라우저 의존성 */
 export interface HandlerDeps {
-  getTabInfo(tabId: number): Promise<{ url?: string; title?: string }>;
+  /** reachable=false: 탭에 제타 페이지 스크립트가 없음 (제타가 아니거나, 설치·업데이트 후 새로고침 전) */
+  getTabInfo(tabId: number): Promise<{ url?: string; title?: string; reachable?: boolean }>;
   sendToTab(tabId: number, message: unknown): Promise<void>;
   now(): string;
   newId(): string;
@@ -22,9 +23,9 @@ export const browserDeps: HandlerDeps = {
     // tabs 권한 없이: 제타 페이지(top frame)의 content script에게 주소와 제목을 묻는다.
     try {
       const info = (await browser.tabs.sendMessage(tabId, { type: 'zeta/location' }, { frameId: 0 })) as { url?: unknown; title?: unknown };
-      return { url: typeof info?.url === 'string' ? info.url : undefined, title: typeof info?.title === 'string' ? info.title : undefined };
+      return { url: typeof info?.url === 'string' ? info.url : undefined, title: typeof info?.title === 'string' ? info.title : undefined, reachable: true };
     } catch {
-      return {}; // 제타 페이지가 아니면 content script가 없다
+      return { reachable: false }; // 제타 페이지가 아니거나, 확장 프로그램 설치·업데이트 뒤 탭을 새로고침하지 않았다
     }
   },
   async sendToTab(tabId, message) {
@@ -70,8 +71,11 @@ export const handlers: HandlerMap = {
 
   'chats/addCurrent': async ({ tabId }, deps) => {
     const info = await deps.getTabInfo(tabId);
+    if (info.reachable === false) {
+      throw new AppFailure('NOT_ZETA_CHAT', '제타 채팅 탭을 새로고침한 뒤 다시 눌러 주세요. (확장 프로그램을 설치·업데이트한 직후에는 새로고침이 필요해요)');
+    }
     const location = parseZetaChatUrl(info.url);
-    if (!location) throw new AppFailure('NOT_ZETA_CHAT');
+    if (!location) throw new AppFailure('NOT_ZETA_CHAT', '제타에서 채팅방을 연 상태에서 눌러 주세요. (채팅 목록 화면에서는 담을 수 없어요)');
 
     const chats = await read('chats');
     if (totalChars(chats) >= COLLECT_CHAR_LIMIT) throw new AppFailure('LIMIT_REACHED');
@@ -144,12 +148,13 @@ export const handlers: HandlerMap = {
   },
 
   'data/list': async (): Promise<StoredDataSummary> => {
-    const [chats, analysis, avatar, mirror] = await Promise.all([read('chats'), read('analysis'), read('avatar'), read('mirror')]);
+    const [chats, analysis, avatar, mirror, house] = await Promise.all([read('chats'), read('analysis'), read('avatar'), read('mirror'), read('house')]);
     return {
       chats: chats.map(toSummary),
       hasAnalysis: analysis !== null,
       hasAvatar: avatar !== null,
       mirrorTurnCount: mirror?.turns.length ?? 0,
+      houseItemCount: house?.items.length ?? 0,
     };
   },
 
@@ -166,15 +171,17 @@ export const handlers: HandlerMap = {
     if (target === 'all' || target === 'analysis') await write('analysis', null);
     if (target === 'all' || target === 'avatar') await write('avatar', null);
     if (target === 'all' || target === 'mirror') await write('mirror', null);
+    if (target === 'all' || target === 'house') await write('house', null);
     return null;
   },
 
   'analysis/preview': async () => buildPreview(await read('chats'), await read('settings')),
 
   'analysis/run': async (_payload, deps) => {
-    const { result, avatar } = await runAnalysis(await read('chats'), await read('settings'), deps);
+    const { result, avatar, house } = await runAnalysis(await read('chats'), await read('settings'), deps);
     await write('analysis', result);
     await write('avatar', avatar);
+    await write('house', house);
     await write('mirror', null); // 새 아바타로 대화를 새로 시작한다
     return result;
   },
@@ -190,6 +197,28 @@ export const handlers: HandlerMap = {
     await write('avatar', next);
     return next;
   },
+  'avatar/setImage': async ({ image }, deps) => {
+    const avatar = await read('avatar');
+    if (!avatar) throw new AppFailure('NO_AVATAR');
+    if (image !== null && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > AVATAR_IMAGE_MAX_LENGTH)) {
+      throw new AppFailure('INVALID_INPUT', '사진은 PNG·JPG·WebP 이미지만, 작게 줄여서 올릴 수 있어요.');
+    }
+    const { image: _old, ...rest } = avatar;
+    const next = image ? { ...rest, image, updatedAt: deps.now() } : { ...rest, updatedAt: deps.now() };
+    await write('avatar', next);
+    return next;
+  },
+
+  'house/get': async () => read('house'),
+
+  'house/save': async ({ slots }, deps) => {
+    const house = await read('house');
+    if (!house) throw new AppFailure('NO_AVATAR', '먼저 ZBTI 분석을 받아 주세요.');
+    const next = { ...house, slots: validateSlots(slots, house), updatedAt: deps.now() };
+    await write('house', next);
+    return next;
+  },
+
   'mirror/start': async () => {
     const session = startSession(await read('avatar'), await read('settings'), await read('mirror'));
     await write('mirror', session);

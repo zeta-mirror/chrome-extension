@@ -93,6 +93,9 @@ export function SettingsView({ settings, onChanged }: { settings: Settings | nul
             My Avatar {data.hasAvatar ? '있음' : '없음'} {data.hasAvatar && <ConfirmButton onConfirm={() => del('avatar', '아바타')}>삭제</ConfirmButton>}
           </li>
           <li>
+            My House 아이템 {data.houseItemCount}개 {data.houseItemCount > 0 && <ConfirmButton onConfirm={() => del('house', 'My House')}>삭제</ConfirmButton>}
+          </li>
+          <li>
             Mirror Chat {data.mirrorTurnCount}개 메시지 {data.mirrorTurnCount > 0 && <ConfirmButton onConfirm={() => del('mirror', '대화 기록')}>삭제</ConfirmButton>}
           </li>
         </ul>

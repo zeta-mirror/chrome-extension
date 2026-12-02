@@ -12,10 +12,15 @@ describe('emblemSvg', () => {
     const a = emblemSvg('LERS', profile);
     const b = emblemSvg('FPTK', profile);
     expect(a).not.toBe(b);
-    expect(a).toContain('#f472b6'); // E+S 색
-    expect(b).toContain('#4f46e5'); // P+K 색
-    expect(a).toContain('<path d="M64 14'); // L: 아치 틀
-    expect(b).toContain('<ellipse'); // F: 타원 틀
+    expect(a).toContain('#f9a8d4'); // E+S 배경
+    expect(b).toContain('#4f46e5'); // P+K 배경
+    expect(a).toContain('L40 26'); // L: 뻗친 머리
+    expect(b).toContain('Q70 36 64 44'); // F: 가지런한 앞머리
+    expect(b).toContain('stroke="#2a1f1a" stroke-width="2"/><path d="M61 62'); // P: 안경
+  });
+
+  it('이름 글자를 얼굴에 쓰지 않는다 (캐릭터 얼굴)', () => {
+    expect(emblemSvg('LERS', profile)).not.toContain('>거<');
   });
 
   it('이름의 특수문자를 이스케이프한다', () => {

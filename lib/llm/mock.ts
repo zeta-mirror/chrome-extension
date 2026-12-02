@@ -24,9 +24,9 @@ export class MockProvider implements LlmProvider {
         title: '모의 분석 결과',
         summary: `모의 모드 결과예요. 실제 AI가 아니라 담긴 사용자 메시지 ${userLines.length}개의 길이와 행동 묘사 비율로 만든 예시입니다.`,
         axes: [
-          { axis: 'drive', pole: l, score: l === 'L' ? 68 : 35, reason: `메시지 평균 길이 ${Math.round(avgLen)}자 기준 예시` },
+          { axis: 'drive', pole: l, score: 68, reason: `메시지 평균 길이 ${Math.round(avgLen)}자 기준 예시` },
           { axis: 'focus', pole: 'E', score: 60, reason: '모의 모드 고정값' },
-          { axis: 'expression', pole: r, score: r === 'R' ? 70 : 30, reason: `행동 묘사 비율 ${Math.round(actionRatio * 100)}% 기준 예시` },
+          { axis: 'expression', pole: r, score: 70, reason: `행동 묘사 비율 ${Math.round(actionRatio * 100)}% 기준 예시` },
           { axis: 'attitude', pole: 'S', score: 62, reason: '모의 모드 고정값' },
         ],
       },
@@ -35,6 +35,14 @@ export class MockProvider implements LlmProvider {
         messageKey: line.key,
         quote: line.text.slice(0, 60),
         reason: '모의 모드 예시 근거',
+      })),
+      memories: userLines.slice(0, 4).map((line, i) => ({
+        emoji: ['🕯️', '🗝️', '🌧️', '📜'][i]!,
+        name: `추억 조각 ${i + 1}`,
+        description: '모의 모드 예시 아이템',
+        chatId: line.chatId,
+        messageKey: line.key,
+        quote: line.text.slice(0, 40),
       })),
       avatar: {
         name: '거울 속 나',

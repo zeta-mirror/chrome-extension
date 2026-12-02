@@ -1,6 +1,8 @@
 // 공통 UI 조각
 import { useState, type ReactNode } from 'react';
 import type { AppError } from '@/lib/contract/messages';
+import type { AvatarState } from '@/lib/contract/model';
+import { emblemDataUrl } from '@/lib/avatar/emblem';
 
 export function ErrorBanner({ error, onAction, actionLabel }: { error: AppError | null; onAction?: () => void; actionLabel?: string }) {
   if (!error) return null;
@@ -57,3 +59,8 @@ export const AXIS_LABELS: Record<string, { name: string; a: [string, string]; b:
 };
 
 export const PROVIDER_NAME = { gemini: 'Gemini', claude: 'Claude', mock: '모의 모드' } as const;
+
+/** 아바타 그림: 사용자 사진이 있으면 사진, 없으면 ZBTI 캐릭터 얼굴 */
+export function AvatarImage({ avatar, code, className = 'avatar-img' }: { avatar: AvatarState; code: string; className?: string }) {
+  return <img className={className} src={avatar.image ?? emblemDataUrl(code, avatar.current)} alt={`${avatar.current.name} 아바타`} />;
+}

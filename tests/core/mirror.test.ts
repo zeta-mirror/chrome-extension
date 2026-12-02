@@ -38,6 +38,21 @@ describe('mirror', () => {
     expect((await read('mirror'))?.turns.map((t) => t.role)).toEqual(['user', 'avatar']);
   });
 
+  it('프로필 사진은 AI 요청에 들어가지 않는다', async () => {
+    await write('avatar', { generated: avatar, current: avatar, updatedAt: 'v1', image: 'data:image/jpeg;base64,AAAA' });
+    await handleRequest({ type: 'mirror/send', payload: { text: '안녕' } }, deps);
+    expect(JSON.stringify(lastInput)).not.toContain('data:image');
+  });
+
+  it('사진은 이미지 data URL만 저장하고 지울 수 있다', async () => {
+    const bad = await handleRequest({ type: 'avatar/setImage', payload: { image: 'https://example.com/a.png' } }, deps);
+    expect(bad.ok ? null : bad.error.code).toBe('INVALID_INPUT');
+    const ok = await handleRequest({ type: 'avatar/setImage', payload: { image: 'data:image/png;base64,iVBORw0KGgo=' } }, deps);
+    expect(ok.ok && ok.data.image).toBe('data:image/png;base64,iVBORw0KGgo=');
+    const cleared = await handleRequest({ type: 'avatar/setImage', payload: { image: null } }, deps);
+    expect(cleared.ok && cleared.data.image).toBeUndefined();
+  });
+
   it('최근 20턴만 보낸다', async () => {
     const turns = Array.from({ length: 30 }, (_, i) => ({ role: (i % 2 ? 'avatar' : 'user') as 'user' | 'avatar', text: `${i}`, at: '' }));
     await write('mirror', { avatarUpdatedAt: 'v1', turns });

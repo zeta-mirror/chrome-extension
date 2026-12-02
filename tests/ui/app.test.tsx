@@ -44,3 +44,20 @@ describe('App', () => {
     expect(textarea).toBeTruthy();
   });
 });
+
+describe('App 빈 화면 방지', () => {
+  it('결과가 없어지면 담기 화면을 보여준다', async () => {
+    const { request } = await import('@/lib/contract/messages');
+    (request as unknown as { mockImplementation: (fn: (type: string) => unknown) => void }).mockImplementation(async (type: string) => {
+      if (type === 'chats/list') return { ok: true, data: [] };
+      if (type === 'settings/get') return { ok: true, data: { provider: 'gemini', hasApiKey: true, consent: null } };
+      return { ok: true, data: null };
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    await act(async () => {
+      createRoot(host).render(<App />);
+    });
+    expect(host.textContent).toContain('이 채팅 담기');
+  });
+});

@@ -1,6 +1,6 @@
 // LLM 응답 스키마와 후처리 (data-model.md 2.3·2.4·3장, NFR-08).
 import { z } from 'zod';
-import { AVATAR_LIMITS, MEMORY_LIMITS, ZBTI_AXES, type AvatarProfile, type Evidence, type MemoryItem, type ZbtiResult } from '@/lib/contract/model';
+import { AVATAR_LIMITS, MEMORY_LIMITS, ROOM_THEMES, ZBTI_AXES, type RoomTheme, type AvatarProfile, type Evidence, type MemoryItem, type ZbtiResult } from '@/lib/contract/model';
 import { AppFailure } from '@/lib/core/errors';
 import type { AnalysisInput } from './provider';
 
@@ -25,6 +25,7 @@ export const AnalysisLlmSchema = z.object({
   memories: z
     .array(z.object({ emoji: z.string(), name: z.string(), description: z.string(), chatId: z.string(), messageKey: z.string(), quote: z.string() }))
     .default([]),
+  room: z.object({ theme: z.string(), reason: z.string() }).optional(),
   avatar: z.object({
     name: z.string().min(1),
     personality: z.array(z.string()).min(1),
@@ -86,6 +87,14 @@ export const GEMINI_ANALYSIS_SCHEMA = {
         required: ['emoji', 'name', 'description', 'chatId', 'messageKey', 'quote'],
       },
     },
+    room: {
+      type: 'OBJECT',
+      properties: {
+        theme: { type: 'STRING', format: 'enum', enum: [...ROOM_THEMES] },
+        reason: { type: 'STRING' },
+      },
+      required: ['theme', 'reason'],
+    },
     avatar: {
       type: 'OBJECT',
       properties: {
@@ -100,7 +109,7 @@ export const GEMINI_ANALYSIS_SCHEMA = {
       required: ['name', 'personality', 'tone'],
     },
   },
-  required: ['zbti', 'evidence', 'memories', 'avatar'],
+  required: ['zbti', 'evidence', 'memories', 'room', 'avatar'],
 } as const;
 
 const cut = (text: string | undefined, max: number) => (text ? text.trim().slice(0, max) : undefined);
@@ -115,7 +124,13 @@ const cut = (text: string | undefined, max: number) => (text ? text.trim().slice
 export function normalizeAnalysis(
   raw: unknown,
   input: AnalysisInput,
-): { zbti: ZbtiResult; evidence: Evidence[]; avatar: AvatarProfile; memories: Omit<MemoryItem, 'id'>[] } {
+): {
+  zbti: ZbtiResult;
+  evidence: Evidence[];
+  avatar: AvatarProfile;
+  memories: Omit<MemoryItem, 'id'>[];
+  room: { theme: RoomTheme; reason: string };
+} {
   const parsed = AnalysisLlmSchema.safeParse(raw);
   if (!parsed.success) throw new AppFailure('LLM_BAD_RESPONSE');
   const out = parsed.data;
@@ -176,5 +191,9 @@ export function normalizeAnalysis(
     evidence,
     avatar,
     memories,
+    room: {
+      theme: (ROOM_THEMES as readonly string[]).includes(out.room?.theme ?? '') ? (out.room!.theme as RoomTheme) : 'library',
+      reason: (out.room?.reason ?? '').trim().slice(0, 60),
+    },
   };
 }

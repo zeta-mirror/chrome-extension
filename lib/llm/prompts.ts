@@ -20,6 +20,7 @@ ZBTI는 심리 진단이 아니다. 성격이나 정신 건강을 판단하지 �
 - evidence: 최대 6개. quote는 [user] 줄의 원문 일부를 고치지 말고 그대로 120자 이내로 복사한다. chatId와 messageKey는 그 줄의 값을 그대로 쓴다.
 - avatar: 사용자의 플레이 성향과 말투를 닮은 가상의 자아. name은 새로 지은 이름(20자 이내), personality는 성격 키워드 3~6개(각 12자 이내), tone은 말투 설명과 예시 표현(200자 이내). basics, appearance, relationship(사용자와의 관계·첫 만남 상황), setting(세계관)은 짧게 채운다.
 - memories: 채팅에서 기억에 남는 장면 3~6개를 "추억 아이템"으로 만든다. emoji는 장면을 나타내는 이모지 1개, name은 아이템 이름(20자 이내, 예: "자정의 비밀 서가"), description은 왜 기억에 남는지 한 문장(80자 이내), quote는 그 장면의 [user] 또는 [context] 줄 원문 일부를 고치지 말고 그대로 80자 이내로 복사, chatId·messageKey는 그 줄의 값.
+- room: 채팅의 주된 장소와 분위기에 가장 어울리는 방 테마 하나. theme은 bar(바·술집·클럽), cafe(카페·식당), library(서재·도서관·학교·사무실), bedroom(침실·집·연인), studio(작업실·예술·창작), garden(야외·정원·자연) 중 하나. reason은 왜 그 테마인지 한 문장(40자 이내).
 - 모든 문장은 한국어로 쓴다.`;
 
 export function renderAnalysisInput(input: AnalysisInput): string {

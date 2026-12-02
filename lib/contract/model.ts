@@ -137,15 +137,33 @@ export interface MemoryItem {
   quote: string;
 }
 
-/** 3×3 방. slots[4]는 아바타 자리라 항상 null */
+/** My House 픽셀 방: 가로 8 × 세로 6 타일, 위 2줄은 벽, 아래 4줄은 바닥 (data-model.md 2.7) */
+export const ROOM = { width: 8, height: 6, wallRows: 2, maxObjects: 40 } as const;
+export const ROOM_THEMES = ['bar', 'cafe', 'library', 'bedroom', 'studio', 'garden'] as const;
+export type RoomTheme = (typeof ROOM_THEMES)[number];
+
+/** 방에 놓인 것: 가구(ref = 가구 종류) 또는 추억 아이템(ref = MemoryItem.id). x, y는 왼쪽 위 타일 */
+export interface PlacedObject {
+  id: string;
+  kind: 'furniture' | 'memory';
+  ref: string;
+  x: number;
+  y: number;
+}
+
 export interface HouseState {
+  /** 지금 방 테마 */
+  theme: RoomTheme;
+  /** AI가 추천한 테마와 이유 */
+  recommended: RoomTheme;
+  themeReason: string;
   items: MemoryItem[];
-  slots: (string | null)[];
+  objects: PlacedObject[];
+  /** 내 캐릭터가 서 있는 바닥 타일 */
+  avatar: { x: number; y: number };
   updatedAt: string;
 }
 
-export const HOUSE_SIZE = 9;
-export const HOUSE_CENTER = 4;
 export const MEMORY_LIMITS = { count: 6, name: 20, description: 80, quote: 80 } as const;
 
 export interface Consent {

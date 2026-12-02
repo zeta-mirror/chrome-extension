@@ -11,6 +11,8 @@ import type {
   Consent,
   DeleteTarget,
   HouseState,
+  PlacedObject,
+  RoomTheme,
   MirrorSession,
   MirrorTurn,
   ProviderId,
@@ -65,7 +67,8 @@ export interface RequestMap {
   'settings/saveApiKey': [{ provider: Exclude<ProviderId, 'mock'>; apiKey: string }, SettingsView];
   'settings/deleteApiKey': [undefined, SettingsView];
   'house/get': [undefined, HouseState | null];
-  'house/save': [{ slots: (string | null)[] }, HouseState];
+  'house/save': [{ objects: PlacedObject[]; avatar: { x: number; y: number } }, HouseState];
+  'house/reset': [{ theme: RoomTheme }, HouseState];
 }
 
 export type RequestType = keyof RequestMap;

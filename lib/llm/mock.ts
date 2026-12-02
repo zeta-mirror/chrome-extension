@@ -44,6 +44,7 @@ export class MockProvider implements LlmProvider {
         messageKey: line.key,
         quote: line.text.slice(0, 40),
       })),
+      room: { theme: 'library', reason: '모의 모드 예시 테마' },
       avatar: {
         name: '거울 속 나',
         personality: ['호기심', '다정함', '즉흥적'],

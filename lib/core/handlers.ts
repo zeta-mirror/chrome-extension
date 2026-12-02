@@ -2,8 +2,10 @@
 // analysis, avatar, mirror는 #13, #15, #16에서 채운다.
 import type { RequestPayload, RequestType, ResponseData } from '@/lib/contract/messages';
 import type { ChatSummary, CollectedChat, ProviderId, Settings, SettingsView, StoredDataSummary } from '@/lib/contract/model';
-import { AVATAR_IMAGE_MAX_LENGTH, COLLECT_CHAR_LIMIT } from '@/lib/contract/model';
-import { buildPreview, runAnalysis, validateAvatar, validateSlots } from './analysis';
+import { AVATAR_IMAGE_MAX_LENGTH, COLLECT_CHAR_LIMIT, ROOM_THEMES } from '@/lib/contract/model';
+import { buildHouse, layoutError } from '@/lib/house/catalog';
+import type { HouseState } from '@/lib/contract/model';
+import { buildPreview, runAnalysis, validateAvatar } from './analysis';
 import { AppFailure } from './errors';
 import { sendMirrorMessage, startSession } from './mirror';
 import { read, update, write } from './store';
@@ -65,6 +67,15 @@ function totalChars(chats: CollectedChat[]): number {
 
 type Handler<T extends RequestType> = (payload: RequestPayload<T>, deps: HandlerDeps) => Promise<ResponseData<T>>;
 type HandlerMap = { [T in RequestType]: Handler<T> };
+
+/** 1.1.0의 3×3 방(slots)이 저장돼 있으면 같은 추억 소품으로 서재 기본 배치를 만든다 */
+async function loadHouse(): Promise<HouseState | null> {
+  const house = await read('house');
+  if (!house || Array.isArray((house as Partial<HouseState>).objects)) return house;
+  const next = buildHouse(house.items ?? [], 'library', '', house.updatedAt);
+  await write('house', next);
+  return next;
+}
 
 export const handlers: HandlerMap = {
   'chats/list': async () => (await read('chats')).map(toSummary),
@@ -209,12 +220,23 @@ export const handlers: HandlerMap = {
     return next;
   },
 
-  'house/get': async () => read('house'),
+  'house/get': async () => loadHouse(),
 
-  'house/save': async ({ slots }, deps) => {
-    const house = await read('house');
+  'house/save': async ({ objects, avatar }, deps) => {
+    const house = await loadHouse();
     if (!house) throw new AppFailure('NO_AVATAR', '먼저 ZBTI 분석을 받아 주세요.');
-    const next = { ...house, slots: validateSlots(slots, house), updatedAt: deps.now() };
+    const problem = layoutError(objects, avatar, house.items);
+    if (problem) throw new AppFailure('INVALID_INPUT', problem);
+    const next = { ...house, objects: objects.map(({ id, kind, ref, x, y }) => ({ id, kind, ref, x, y })), avatar: { x: avatar.x, y: avatar.y }, updatedAt: deps.now() };
+    await write('house', next);
+    return next;
+  },
+
+  'house/reset': async ({ theme }, deps) => {
+    const house = await loadHouse();
+    if (!house) throw new AppFailure('NO_AVATAR', '먼저 ZBTI 분석을 받아 주세요.');
+    if (!(ROOM_THEMES as readonly string[]).includes(theme)) throw new AppFailure('INVALID_INPUT', '없는 테마예요.');
+    const next = buildHouse(house.items, house.recommended, house.themeReason, deps.now(), theme);
     await write('house', next);
     return next;
   },

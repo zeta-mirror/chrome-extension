@@ -29,10 +29,17 @@ const good = {
 };
 
 describe('normalizeAnalysis', () => {
-  it('코드를 축 순서로 만들고 점수를 0~100으로 자른다', () => {
+  it('코드를 축 순서로 만들고, 고른 극 쪽 점수(50~100)를 A극 기준(0~100)으로 바꾼다', () => {
     const out = normalizeAnalysis(good, input);
     expect(out.zbti.code).toBe('LPRK');
-    expect(out.zbti.axes.map((a) => a.score)).toEqual([100, 40, 80, 0]);
+    // L 120→100, P 40→50→(B극)50, R 80→80, K -5→50→(B극)50
+    expect(out.zbti.axes.map((a) => a.score)).toEqual([100, 50, 80, 50]);
+  });
+
+  it('B극을 뚜렷하게 고르면 점이 B쪽(A극 점수가 낮게)으로 간다', () => {
+    const b = structuredClone(good);
+    b.zbti.axes[1] = { axis: 'focus', pole: 'P', score: 85, reason: 'r' };
+    expect(normalizeAnalysis(b, input).zbti.axes[1]!.score).toBe(15);
   });
 
   it('사용자 메시지에 실제로 있는 인용만 근거로 남긴다', () => {

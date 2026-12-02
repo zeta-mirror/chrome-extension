@@ -1,6 +1,6 @@
 // LLM 응답 스키마와 후처리 (data-model.md 2.3·2.4·3장, NFR-08).
 import { z } from 'zod';
-import { AVATAR_LIMITS, ZBTI_AXES, type AvatarProfile, type Evidence, type ZbtiResult } from '@/lib/contract/model';
+import { AVATAR_LIMITS, MEMORY_LIMITS, ZBTI_AXES, type AvatarProfile, type Evidence, type MemoryItem, type ZbtiResult } from '@/lib/contract/model';
 import { AppFailure } from '@/lib/core/errors';
 import type { AnalysisInput } from './provider';
 
@@ -22,6 +22,9 @@ export const AnalysisLlmSchema = z.object({
       .length(4),
   }),
   evidence: z.array(z.object({ chatId: z.string(), messageKey: z.string(), quote: z.string(), reason: z.string() })),
+  memories: z
+    .array(z.object({ emoji: z.string(), name: z.string(), description: z.string(), chatId: z.string(), messageKey: z.string(), quote: z.string() }))
+    .default([]),
   avatar: z.object({
     name: z.string().min(1),
     personality: z.array(z.string()).min(1),
@@ -68,6 +71,21 @@ export const GEMINI_ANALYSIS_SCHEMA = {
         required: ['chatId', 'messageKey', 'quote', 'reason'],
       },
     },
+    memories: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          emoji: { type: 'STRING' },
+          name: { type: 'STRING' },
+          description: { type: 'STRING' },
+          chatId: { type: 'STRING' },
+          messageKey: { type: 'STRING' },
+          quote: { type: 'STRING' },
+        },
+        required: ['emoji', 'name', 'description', 'chatId', 'messageKey', 'quote'],
+      },
+    },
     avatar: {
       type: 'OBJECT',
       properties: {
@@ -82,7 +100,7 @@ export const GEMINI_ANALYSIS_SCHEMA = {
       required: ['name', 'personality', 'tone'],
     },
   },
-  required: ['zbti', 'evidence', 'avatar'],
+  required: ['zbti', 'evidence', 'memories', 'avatar'],
 } as const;
 
 const cut = (text: string | undefined, max: number) => (text ? text.trim().slice(0, max) : undefined);
@@ -94,16 +112,22 @@ const cut = (text: string | undefined, max: number) => (text ? text.trim().slice
  * - 근거는 실제 입력의 사용자 메시지에 있는 문장만 남긴다.
  * - 아바타 항목은 길이 제한에 맞춰 자른다.
  */
-export function normalizeAnalysis(raw: unknown, input: AnalysisInput): { zbti: ZbtiResult; evidence: Evidence[]; avatar: AvatarProfile } {
+export function normalizeAnalysis(
+  raw: unknown,
+  input: AnalysisInput,
+): { zbti: ZbtiResult; evidence: Evidence[]; avatar: AvatarProfile; memories: Omit<MemoryItem, 'id'>[] } {
   const parsed = AnalysisLlmSchema.safeParse(raw);
   if (!parsed.success) throw new AppFailure('LLM_BAD_RESPONSE');
   const out = parsed.data;
 
+  // LLM의 score는 "고른 극 쪽으로 기운 정도"(50~100)로 받는다. 저장은 첫 번째 극(A) 쪽 정도(0~100)로 바꾼다.
+  // (점수 방향을 모델이 헷갈리지 않게: 2026-12-03 실제 결과에서 B극인데 높은 점수를 준 사례)
   const axes = ZBTI_AXES.map(({ axis, poles }) => {
     const found = out.zbti.axes.find((a) => a.axis === axis);
     const pole = found?.pole.toUpperCase();
     if (!found || !pole || !(poles as readonly string[]).includes(pole)) throw new AppFailure('LLM_BAD_RESPONSE');
-    return { axis, pole, score: Math.max(0, Math.min(100, Math.round(found.score))), reason: found.reason.trim() };
+    const strength = Math.max(50, Math.min(100, Math.round(found.score)));
+    return { axis, pole, score: pole === poles[0] ? strength : 100 - strength, reason: found.reason.trim() };
   });
 
   const userLines = new Map<string, { chatId: string; text: string }>();
@@ -132,9 +156,25 @@ export function normalizeAnalysis(raw: unknown, input: AnalysisInput): { zbti: Z
   };
   if (!avatar.name || avatar.personality.length === 0 || !avatar.tone) throw new AppFailure('LLM_BAD_RESPONSE');
 
+  // 추억 아이템: 인용은 입력의 어느 줄(사용자·맥락)이든 실제로 있는 문장이어야 한다
+  const allLines = new Map<string, string>();
+  for (const chat of input.chats) for (const line of chat.lines) allLines.set(`${chat.chatId}::${line.key}`, line.text);
+  const memories = out.memories
+    .map((m) => ({
+      emoji: Array.from(m.emoji.trim()).slice(0, 2).join('') || '✨',
+      name: m.name.trim().slice(0, MEMORY_LIMITS.name),
+      description: m.description.trim().slice(0, MEMORY_LIMITS.description),
+      chatId: m.chatId,
+      messageKey: m.messageKey,
+      quote: m.quote.trim().slice(0, MEMORY_LIMITS.quote),
+    }))
+    .filter((m) => m.name && m.quote && (allLines.get(`${m.chatId}::${m.messageKey}`) ?? '').includes(m.quote))
+    .slice(0, MEMORY_LIMITS.count);
+
   return {
     zbti: { code: axes.map((a) => a.pole).join(''), title: out.zbti.title.trim(), summary: out.zbti.summary.trim(), axes },
     evidence,
     avatar,
+    memories,
   };
 }

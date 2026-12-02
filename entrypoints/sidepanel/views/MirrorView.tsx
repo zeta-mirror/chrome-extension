@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AppError } from '@/lib/contract/messages';
 import { request } from '@/lib/contract/messages';
 import type { AvatarState, MirrorTurn } from '@/lib/contract/model';
-import { emblemDataUrl } from '@/lib/avatar/emblem';
-import { ErrorBanner, Spinner } from '../ui';
+import { AvatarImage, ErrorBanner, Spinner } from '../ui';
 
 export function MirrorView({ avatar, code, providerName, onNeedConsent, onGoSettings, onGoZbti }: {
   avatar: AvatarState | null;
@@ -91,7 +90,7 @@ export function MirrorView({ avatar, code, providerName, onNeedConsent, onGoSett
   return (
     <section className="mirror">
       <div className="mirror-head avatar-row">
-        <img className="avatar-img small" src={emblemDataUrl(code, avatar.current)} alt={`${avatar.current.name} 아바타`} />
+        <AvatarImage avatar={avatar} code={code} className="avatar-img small" />
         <div>
           <b>{avatar.current.name}</b>
           <div className="muted small">{avatar.current.personality.join(' · ')}</div>

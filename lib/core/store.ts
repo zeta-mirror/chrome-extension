@@ -1,5 +1,5 @@
 // chrome.storage.local 접근 계층 (data-model.md 1장). background에서만 쓴다.
-import type { AnalysisResult, AvatarState, CollectedChat, MirrorSession, Settings } from '@/lib/contract/model';
+import type { AnalysisResult, AvatarState, CollectedChat, HouseState, MirrorSession, Settings } from '@/lib/contract/model';
 import { STORAGE_KEYS } from '@/lib/contract/model';
 import { AppFailure } from './errors';
 
@@ -8,6 +8,7 @@ export interface StoreShape {
   analysis: AnalysisResult | null;
   avatar: AvatarState | null;
   mirror: MirrorSession | null;
+  house: HouseState | null;
   settings: Settings;
 }
 
@@ -18,6 +19,7 @@ const DEFAULTS: StoreShape = {
   analysis: null,
   avatar: null,
   mirror: null,
+  house: null,
   settings: { provider: 'mock', consent: null },
 };
 

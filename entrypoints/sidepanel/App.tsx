@@ -6,12 +6,13 @@ import type { AnalysisPreview, AnalysisResult, AvatarState, ChatSummary, Setting
 import { AvatarEditor } from './views/AvatarEditor';
 import { CollectView } from './views/CollectView';
 import { ConsentView } from './views/ConsentView';
+import { HouseView } from './views/HouseView';
 import { MirrorView } from './views/MirrorView';
 import { ResultView } from './views/ResultView';
 import { SettingsView } from './views/SettingsView';
 import { ErrorBanner, PROVIDER_NAME, Spinner } from './ui';
 
-type Tab = 'zbti' | 'mirror' | 'settings';
+type Tab = 'zbti' | 'mirror' | 'house' | 'settings';
 type ZbtiStep = 'collect' | 'consent' | 'running' | 'result' | 'avatar';
 
 export default function App() {
@@ -76,6 +77,10 @@ export default function App() {
     setStep('result');
   };
 
+  // 결과·아바타·미리보기가 사라졌으면(데이터 삭제 등) 담기 화면으로 돌아간다. 빈 화면을 만들지 않는다.
+  const view: ZbtiStep =
+    (step === 'result' && !analysis) || (step === 'avatar' && !avatar) || (step === 'consent' && !preview) ? 'collect' : step;
+
   const giveMirrorConsent = async () => {
     if (!settings) return;
     const c = await request('consent/give', { provider: settings.provider });
@@ -90,26 +95,26 @@ export default function App() {
         <span className={`badge provider ${settings?.provider ?? 'mock'}`}>{settings ? PROVIDER_NAME[settings.provider] : ''}</span>
       </header>
       <nav className="tabs" role="tablist">
-        {(['zbti', 'mirror', 'settings'] as Tab[]).map((t) => (
+        {(['zbti', 'mirror', 'house', 'settings'] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-            {{ zbti: 'ZBTI', mirror: 'Mirror Chat', settings: '설정' }[t]}
+            {{ zbti: 'ZBTI', mirror: 'Mirror', house: 'My House', settings: '설정' }[t]}
           </button>
         ))}
       </nav>
 
       {tab === 'zbti' && (
         <>
-          {step === 'collect' && (
+          {view === 'collect' && (
             <CollectView chats={chats} error={error} setError={setError} reload={reloadChats} onAnalyze={openPreview} />
           )}
-          {step === 'consent' && preview && (
+          {view === 'consent' && preview && (
             <>
               <ConsentView preview={preview} onAgree={runAnalysis} onCancel={() => setStep(analysis ? 'result' : 'collect')} />
               <ErrorBanner error={error} actionLabel={error?.code === 'NO_API_KEY' ? '설정으로' : undefined} onAction={() => setTab('settings')} />
             </>
           )}
-          {step === 'running' && <Spinner label="채팅을 분석하고 아바타를 만드는 중이에요… (최대 1분)" />}
-          {step === 'result' && analysis && (
+          {view === 'running' && <Spinner label="채팅을 분석하고 아바타를 만드는 중이에요… (최대 1분)" />}
+          {view === 'result' && analysis && (
             <ResultView
               result={analysis}
               avatar={avatar}
@@ -118,7 +123,7 @@ export default function App() {
               onReanalyze={() => setStep('collect')}
             />
           )}
-          {step === 'avatar' && avatar && <AvatarEditor avatar={avatar} code={analysis?.zbti.code ?? ''} onSaved={setAvatar} onClose={() => setStep('result')} />}
+          {view === 'avatar' && avatar && <AvatarEditor avatar={avatar} code={analysis?.zbti.code ?? ''} onSaved={setAvatar} onClose={() => setStep('result')} />}
         </>
       )}
 
@@ -129,6 +134,8 @@ export default function App() {
           providerName={settings ? PROVIDER_NAME[settings.provider] : ''}
           onNeedConsent={giveMirrorConsent} onGoSettings={() => setTab('settings')} onGoZbti={() => setTab('zbti')} />
       )}
+
+      {tab === 'house' && <HouseView avatar={avatar} code={analysis?.zbti.code ?? ''} onGoZbti={() => setTab('zbti')} />}
 
       {tab === 'settings' && <SettingsView settings={settings} onChanged={() => { void reloadSettings(); void reloadChats(); void reloadResult(); }} />}
 

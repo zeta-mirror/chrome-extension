@@ -10,6 +10,7 @@ import type {
   CollectedMessage,
   Consent,
   DeleteTarget,
+  HouseState,
   MirrorSession,
   MirrorTurn,
   ProviderId,
@@ -55,6 +56,7 @@ export interface RequestMap {
   'analysis/latest': [undefined, AnalysisResult | null];
   'avatar/get': [undefined, AvatarState | null];
   'avatar/save': [{ profile: AvatarProfile }, AvatarState];
+  'avatar/setImage': [{ image: string | null }, AvatarState];
   'mirror/start': [undefined, MirrorSession];
   'mirror/send': [{ text: string; retry?: boolean }, MirrorTurn];
   'data/list': [undefined, StoredDataSummary];
@@ -62,6 +64,8 @@ export interface RequestMap {
   'settings/get': [undefined, SettingsView];
   'settings/saveApiKey': [{ provider: Exclude<ProviderId, 'mock'>; apiKey: string }, SettingsView];
   'settings/deleteApiKey': [undefined, SettingsView];
+  'house/get': [undefined, HouseState | null];
+  'house/save': [{ slots: (string | null)[] }, HouseState];
 }
 
 export type RequestType = keyof RequestMap;

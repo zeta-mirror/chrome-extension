@@ -15,10 +15,11 @@ ZBTI는 심리 진단이 아니다. 성격이나 정신 건강을 판단하지 �
 사용자 메시지만 근거로 판단한다. 캐릭터 대사의 성향을 사용자 성향으로 착각하지 않는다.
 
 출력 규칙:
-- zbti.axes: 4개 축을 한 번씩. pole은 그 축의 두 글자 중 하나. score는 0~100이며 첫 번째 극(L, E, R, S) 쪽으로 기운 정도. reason은 한 문장.
+- zbti.axes: 4개 축을 한 번씩. pole은 그 축의 두 글자 중 하나. score는 50~100이며 **고른 pole 쪽으로 얼마나 뚜렷한지** (50은 반반, 100은 매우 뚜렷). reason은 한 문장.
 - zbti.title: 유형 별칭(15자 이내, 예: "무대를 여는 다정한 주연"). zbti.summary: 2~3문장.
 - evidence: 최대 6개. quote는 [user] 줄의 원문 일부를 고치지 말고 그대로 120자 이내로 복사한다. chatId와 messageKey는 그 줄의 값을 그대로 쓴다.
 - avatar: 사용자의 플레이 성향과 말투를 닮은 가상의 자아. name은 새로 지은 이름(20자 이내), personality는 성격 키워드 3~6개(각 12자 이내), tone은 말투 설명과 예시 표현(200자 이내). basics, appearance, relationship(사용자와의 관계·첫 만남 상황), setting(세계관)은 짧게 채운다.
+- memories: 채팅에서 기억에 남는 장면 3~6개를 "추억 아이템"으로 만든다. emoji는 장면을 나타내는 이모지 1개, name은 아이템 이름(20자 이내, 예: "자정의 비밀 서가"), description은 왜 기억에 남는지 한 문장(80자 이내), quote는 그 장면의 [user] 또는 [context] 줄 원문 일부를 고치지 말고 그대로 80자 이내로 복사, chatId·messageKey는 그 줄의 값.
 - 모든 문장은 한국어로 쓴다.`;
 
 export function renderAnalysisInput(input: AnalysisInput): string {

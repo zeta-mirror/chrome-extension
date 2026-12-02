@@ -1,7 +1,6 @@
 // ZBTI 결과와 근거 (UC-01 9~11, S4)
 import type { AnalysisResult, AvatarState } from '@/lib/contract/model';
-import { emblemDataUrl } from '@/lib/avatar/emblem';
-import { AXIS_LABELS, PROVIDER_NAME } from '../ui';
+import { AvatarImage, AXIS_LABELS, PROVIDER_NAME } from '../ui';
 
 export function ResultView({ result, avatar, onEditAvatar, onStartMirror, onReanalyze }: {
   result: AnalysisResult;
@@ -61,7 +60,7 @@ export function ResultView({ result, avatar, onEditAvatar, onStartMirror, onRean
       {avatar && (
         <div className="card avatar-card">
           <div className="avatar-row">
-            <img className="avatar-img" src={emblemDataUrl(result.zbti.code, avatar.current)} alt={`${avatar.current.name} 아바타`} />
+            <AvatarImage avatar={avatar} code={result.zbti.code} />
             <div>
               <h3>My Avatar: {avatar.current.name}</h3>
               <p className="muted">{avatar.current.personality.join(' · ')}</p>
@@ -78,6 +77,7 @@ export function ResultView({ result, avatar, onEditAvatar, onStartMirror, onRean
           </div>
         </div>
       )}
+      <p className="muted small">채팅 속 기억에 남는 장면은 My House 탭에서 추억 아이템으로 볼 수 있어요.</p>
       <button className="ghost wide" onClick={onReanalyze}>
         채팅을 더 담아 다시 분석하기
       </button>

@@ -1,5 +1,6 @@
 // ZBTI 분석과 아바타 생성 (UC-01 6~10, data-model.md 5장).
-import type { AnalysisPreview, AnalysisResult, AvatarProfile, AvatarState, CollectedChat, Settings } from '@/lib/contract/model';
+import type { AnalysisPreview, AnalysisResult, AvatarProfile, AvatarState, CollectedChat, HouseState, Settings } from '@/lib/contract/model';
+import { HOUSE_CENTER, HOUSE_SIZE } from '@/lib/contract/model';
 import { AVATAR_LIMITS } from '@/lib/contract/model';
 import { CLAUDE_MODEL } from '@/lib/llm/claude';
 import { GEMINI_MODEL } from '@/lib/llm/gemini';
@@ -60,7 +61,7 @@ export async function runAnalysis(
   chats: CollectedChat[],
   settings: Settings,
   deps: { now(): string; newId(): string },
-): Promise<{ result: AnalysisResult; avatar: AvatarState }> {
+): Promise<{ result: AnalysisResult; avatar: AvatarState; house: HouseState }> {
   const input = buildAnalysisInput(chats);
   if (input.chats.length === 0) throw new AppFailure('NO_CHATS');
   const provider = getProvider(settings); // Consent Gate
@@ -80,7 +81,31 @@ export async function runAnalysis(
       disclaimer: DISCLAIMER,
     },
     avatar: { generated: normalized.avatar, current: normalized.avatar, updatedAt: now },
+    house: buildHouse(normalized.memories.map((m, i) => ({ ...m, id: `${deps.newId()}-${i}` })), now),
   };
+}
+
+/** 새 아이템을 가운데(아바타)를 뺀 칸에 차례로 놓는다 */
+export function buildHouse(items: HouseState['items'], now: string): HouseState {
+  const slots: (string | null)[] = Array(HOUSE_SIZE).fill(null);
+  const free = slots.map((_, i) => i).filter((i) => i !== HOUSE_CENTER);
+  items.slice(0, free.length).forEach((item, i) => {
+    slots[free[i]!] = item.id;
+  });
+  return { items, slots, updatedAt: now };
+}
+
+/** 방 배치 검사: 9칸, 가운데는 비움, 있는 아이템만, 중복 없음 */
+export function validateSlots(slots: (string | null)[], house: HouseState): (string | null)[] {
+  const ids = new Set(house.items.map((i) => i.id));
+  const placed = slots.filter((s): s is string => s !== null);
+  const ok =
+    slots.length === HOUSE_SIZE &&
+    slots[HOUSE_CENTER] === null &&
+    placed.every((id) => ids.has(id)) &&
+    new Set(placed).size === placed.length;
+  if (!ok) throw new AppFailure('INVALID_INPUT', '방 배치를 저장하지 못했어요.');
+  return slots;
 }
 
 /** 아바타 편집값 검사 (UC-02 5a). 문제 있는 항목 이름을 오류 문구에 담는다. */

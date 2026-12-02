@@ -10,7 +10,8 @@
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "test:live": "vitest run tests/live"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

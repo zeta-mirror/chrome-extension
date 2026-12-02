@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AppError } from '@/lib/contract/messages';
 import { request } from '@/lib/contract/messages';
 import { AVATAR_LIMITS, type AvatarProfile, type AvatarState } from '@/lib/contract/model';
+import { emblemDataUrl } from '@/lib/avatar/emblem';
 import { ErrorBanner } from '../ui';
 
 type Field = 'name' | 'personality' | 'tone' | 'basics' | 'appearance' | 'relationship' | 'setting';
@@ -27,7 +28,7 @@ const toForm = (p: AvatarProfile): Record<Field, string> => ({
   setting: p.setting ?? '',
 });
 
-export function AvatarEditor({ avatar, onSaved, onClose }: { avatar: AvatarState; onSaved: (a: AvatarState) => void; onClose: () => void }) {
+export function AvatarEditor({ avatar, code, onSaved, onClose }: { avatar: AvatarState; code: string; onSaved: (a: AvatarState) => void; onClose: () => void }) {
   const [form, setForm] = useState(() => toForm(avatar.current));
   const generated = toForm(avatar.generated);
   const [error, setError] = useState<AppError | null>(null);
@@ -52,7 +53,14 @@ export function AvatarEditor({ avatar, onSaved, onClose }: { avatar: AvatarState
 
   return (
     <section>
-      <h3>My Avatar 다듬기</h3>
+      <div className="avatar-row">
+        <img
+          className="avatar-img"
+          src={emblemDataUrl(code, { name: form.name || '?', personality: form.personality.split(',').map((p) => p.trim()).filter(Boolean) })}
+          alt="아바타 미리보기"
+        />
+        <h3>My Avatar 다듬기</h3>
+      </div>
       <p className="hint">AI가 만든 아바타는 출발점이에요. 원하는 모습으로 자유롭게 고쳐 보세요.</p>
       {FIELDS.map((f) => {
         const value = form[f.key];

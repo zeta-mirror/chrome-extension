@@ -23,7 +23,7 @@ describe('MirrorView', () => {
     const errors: unknown[] = [];
     const root = createRoot(host, { onUncaughtError: (e) => errors.push(e) });
     await act(async () => {
-      root.render(<MirrorView avatar={avatar} providerName="모의 모드" onNeedConsent={async () => {}} onGoSettings={() => {}} onGoZbti={() => {}} />);
+      root.render(<MirrorView avatar={avatar} code="FETS" providerName="모의 모드" onNeedConsent={async () => {}} onGoSettings={() => {}} onGoZbti={() => {}} />);
     });
     await act(async () => root.unmount());
     expect(errors).toEqual([]);
@@ -35,7 +35,7 @@ describe('MirrorView', () => {
     const avatar = { generated: { name: '거울', personality: ['다정함'], tone: '반말' }, current: { name: '거울', personality: ['다정함'], tone: '반말' }, updatedAt: 'v1' };
     await act(async () => {
       createRoot(host).render(
-        <MirrorView avatar={avatar} providerName="모의 모드" onNeedConsent={async () => {}} onGoSettings={() => {}} onGoZbti={() => {}} />,
+        <MirrorView avatar={avatar} code="FETS" providerName="모의 모드" onNeedConsent={async () => {}} onGoSettings={() => {}} onGoZbti={() => {}} />,
       );
     });
     expect(host.textContent).toContain('거울');

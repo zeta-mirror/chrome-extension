@@ -1,5 +1,6 @@
 // ZBTI 결과와 근거 (UC-01 9~11, S4)
 import type { AnalysisResult, AvatarState } from '@/lib/contract/model';
+import { emblemDataUrl } from '@/lib/avatar/emblem';
 import { AXIS_LABELS, PROVIDER_NAME } from '../ui';
 
 export function ResultView({ result, avatar, onEditAvatar, onStartMirror, onReanalyze }: {
@@ -59,8 +60,13 @@ export function ResultView({ result, avatar, onEditAvatar, onStartMirror, onRean
 
       {avatar && (
         <div className="card avatar-card">
-          <h3>My Avatar: {avatar.current.name}</h3>
-          <p className="muted">{avatar.current.personality.join(' · ')}</p>
+          <div className="avatar-row">
+            <img className="avatar-img" src={emblemDataUrl(result.zbti.code, avatar.current)} alt={`${avatar.current.name} 아바타`} />
+            <div>
+              <h3>My Avatar: {avatar.current.name}</h3>
+              <p className="muted">{avatar.current.personality.join(' · ')}</p>
+            </div>
+          </div>
           <p className="small">{avatar.current.tone}</p>
           <div className="row">
             <button className="ghost" onClick={onEditAvatar}>

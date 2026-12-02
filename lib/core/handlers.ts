@@ -5,6 +5,7 @@ import type { ChatSummary, CollectedChat, ProviderId, Settings, SettingsView, St
 import { COLLECT_CHAR_LIMIT } from '@/lib/contract/model';
 import { buildPreview, runAnalysis, validateAvatar } from './analysis';
 import { AppFailure } from './errors';
+import { sendMirrorMessage, startSession } from './mirror';
 import { read, update, write } from './store';
 import { parseZetaChatUrl } from './zeta-url';
 
@@ -63,10 +64,6 @@ function totalChars(chats: CollectedChat[]): number {
 
 type Handler<T extends RequestType> = (payload: RequestPayload<T>, deps: HandlerDeps) => Promise<ResponseData<T>>;
 type HandlerMap = { [T in RequestType]: Handler<T> };
-
-const notReady = async (): Promise<never> => {
-  throw new AppFailure('UNKNOWN', '아직 준비 중인 기능이에요.');
-};
 
 export const handlers: HandlerMap = {
   'chats/list': async () => (await read('chats')).map(toSummary),
@@ -193,8 +190,17 @@ export const handlers: HandlerMap = {
     await write('avatar', next);
     return next;
   },
-  'mirror/start': notReady,
-  'mirror/send': notReady,
+  'mirror/start': async () => {
+    const session = startSession(await read('avatar'), await read('settings'), await read('mirror'));
+    await write('mirror', session);
+    return session;
+  },
+
+  'mirror/send': async ({ text }, deps) => {
+    const { session, reply } = await sendMirrorMessage(text, await read('avatar'), await read('settings'), await read('mirror'), deps.now);
+    await write('mirror', session);
+    return reply;
+  },
 };
 
 /** 상한 도달 시 수집 중인 모든 리더를 멈춘다 */

@@ -35,8 +35,9 @@ npm test          # 테스트
 
 1. `npm run build`
 2. 크롬에서 `chrome://extensions` 열기 → 오른쪽 위 **개발자 모드** 켜기
-3. **압축해제된 확장 프로그램을 로드합니다** → `.output/chrome-mv3` 폴더 선택
+3. **압축해제된 확장 프로그램을 로드합니다** → `.output/chrome-mv3` 폴더 선택 (숨김 폴더: 선택 창에서 `Cmd + Shift + .`로 표시)
 4. 제타(zeta-ai.io)를 연 뒤 툴바의 ZETA MIRROR 아이콘을 누르면 사이드 패널이 열린다.
+5. 코드를 바꾼 뒤에는 `npm run build` 후 `chrome://extensions`에서 ZETA MIRROR 카드의 새로고침을 누른다.
 
 ## API 키
 

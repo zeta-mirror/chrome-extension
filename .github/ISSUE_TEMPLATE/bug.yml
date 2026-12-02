@@ -1,0 +1,48 @@
+name: Bug
+description: 결함 보고
+title: "[Fix] "
+labels: ["type:fix"]
+projects: ["zeta-mirror/1"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: 어떤 문제가 있는지 적는다. 기대 결과와 실제 결과를 구분한다.
+      value: |
+        - 기대 결과:
+        - 실제 결과:
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: 재현 절차, 환경(브라우저·버전·커밋), 로그. 실제 사용자 대화나 API 키는 붙여넣지 않는다.
+      value: |
+        재현 절차
+        1. 
+    validations:
+      required: true
+  - type: textarea
+    id: todo
+    attributes:
+      label: TO-DO
+      value: |
+        - [ ] 원인 파악
+        - [ ] 수정
+        - [ ] 회귀 테스트 추가 또는 수동 검증
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      value: |
+        - [ ] 재현 절차에서 더 이상 문제가 발생하지 않는다.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: 관련·선행 Issue 번호. 없으면 '없음'
+      placeholder: "- #"

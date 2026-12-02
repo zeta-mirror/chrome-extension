@@ -1,0 +1,41 @@
+name: Feature
+description: 새 기능 또는 기능 개선
+title: "[Feat] "
+labels: ["type:feat"]
+projects: ["zeta-mirror/1"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: 무엇을 만드는지 한두 문장으로 적는다.
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: 필요한 이유, 관련 Use Case·설계 문서 링크
+  - type: textarea
+    id: todo
+    attributes:
+      label: TO-DO
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: 완료를 판단할 수 있는 검증 가능한 조건
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: 선행 Issue 번호 (예 #3). 없으면 '없음'
+      placeholder: "- #"

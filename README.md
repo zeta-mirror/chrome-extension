@@ -1,44 +1,112 @@
-# ZETA MIRROR — Chrome Extension
+# ZETA MIRROR
 
 > 수많은 캐릭터를 만나온 당신, 이제 당신이라는 캐릭터를 만날 시간.
 
-제타에서 캐릭터와 나눈 채팅으로 플레이 성향(ZBTI)을 찾고, 나를 닮은 아바타와 다시 대화하는 크롬 익스텐션이다. 스캐터랩 Product Engineer 채용 사전과제를 위한 비공식 개인 MVP이며, 스캐터랩의 공식 제품이 아니다.
+제타에서 캐릭터와 나눈 채팅으로 **나의 플레이 성향(ZBTI)** 을 찾고, 그 성향을 닮은 **나만의 아바타**를 직접 다듬어 **다시 대화(Mirror Chat)** 하는 크롬 확장 프로그램입니다.
 
-요구사항과 설계는 [zeta-mirror/docs](https://github.com/zeta-mirror/docs)에 있다.
+스캐터랩 Product Engineer 채용 사전과제로 만든 **비공식 개인 프로젝트**이며, 스캐터랩의 공식 제품이 아닙니다.
 
-## 기술 스택
+- 설계 문서: [zeta-mirror/docs](https://github.com/zeta-mirror/docs)
+- 작업 관리: [GitHub Project](https://github.com/orgs/zeta-mirror/projects/1)
 
-WXT · React · TypeScript · Chrome Manifest V3 · Vitest
-
-## 구조
+## 주요 기능
 
 ```text
-entrypoints/
-├── background.ts        # Service Worker: 메시지 중계, LLM 호출 (구현 예정)
-├── zeta.content.ts      # 제타 페이지 Chat Reader (구현 예정, #3)
-└── sidepanel/           # 사이드 패널 UI (React)
+① ZBTI 탭 → ② 제타 채팅을 열고 "이 채팅 담기" → ③ 외부 전송 범위 확인·동의
+→ ④ ZBTI 결과·근거와 My Avatar 생성 → ⑤ 아바타 다듬기 → ⑥ Mirror Chat
 ```
+
+| 기능 | 설명 |
+| --- | --- |
+| 채팅 담기 | 제타에서 연 채팅에서 **내가 스크롤하거나 플레이하며 본 메시지만** 모읍니다. 확장 프로그램은 대신 스크롤·클릭하지 않습니다. 일반 채팅과 비주얼 노벨 모두 지원합니다 (비주얼 노벨은 부분 지원, 아래 한계 참고) |
+| ZBTI 분석 | 내 메시지를 근거로 4축 16유형의 플레이 성향을 분석합니다. 심리 진단이 아닙니다 |
+| 분석 근거 | 결과마다 실제로 내가 쓴 메시지를 인용해 보여줍니다 (AI가 지어낸 인용은 걸러냅니다) |
+| My Avatar | 성향을 닮은 캐릭터 프로필(이름, 성격, 말투, 외모, 관계·상황, 세계관)을 만들고, 자유롭게 고칠 수 있습니다 |
+| Mirror Chat | 다듬은 아바타와 대화합니다. 고친 설정은 다음 응답부터 반영됩니다 |
+| 데이터 관리 | 담긴 채팅·결과·아바타·대화 기록을 보고 지울 수 있고, 외부 전송 동의를 철회할 수 있습니다 |
+
+ZBTI 4축: **전개** L 주도형 / F 동행형 · **관심** E 감정형 / P 서사형 · **표현** R 롤플형 / T 대화형 · **태도** S 다정형 / K 장난형
+
+## 설치
+
+Chrome(데스크톱) 최신 버전이 필요합니다.
+
+### 방법 A. 배포 파일로 설치 (빌드 불필요)
+
+1. [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest)에서 `zeta-mirror-<버전>-chrome.zip`을 내려받아 압축을 풉니다.
+2. 크롬 주소창에 `chrome://extensions`를 입력하고, 오른쪽 위 **개발자 모드**를 켭니다.
+3. **압축해제된 확장 프로그램을 로드합니다**를 누르고, 압축을 푼 폴더(`manifest.json`이 들어 있는 폴더)를 선택합니다.
+4. 툴바의 퍼즐 아이콘에서 ZETA MIRROR를 고정하면 편합니다.
+
+### 방법 B. 소스에서 빌드
+
+Node.js 20 이상이 필요합니다.
+
+```bash
+git clone https://github.com/zeta-mirror/chrome-extension.git
+cd chrome-extension
+npm install
+npm run build        # 결과: .output/chrome-mv3
+```
+
+`chrome://extensions` → 개발자 모드 → **압축해제된 확장 프로그램을 로드합니다** → `.output/chrome-mv3` 폴더를 선택합니다.
+`.output`은 숨김 폴더라 macOS 폴더 선택 창에서 `Cmd + Shift + .`를 누르면 보입니다.
+
+## 실행 방법
+
+1. [zeta-ai.io](https://zeta-ai.io)에 로그인하고 채팅 하나를 엽니다.
+2. 툴바의 ZETA MIRROR 아이콘을 누르면 오른쪽에 사이드 패널이 열립니다.
+3. **(선택) AI 연결:** 설정 탭에서 `Google Gemini`를 고르고 API 키를 저장합니다.
+   - 키는 [Google AI Studio](https://aistudio.google.com/apikey)에서 발급합니다. Anthropic Claude 키도 쓸 수 있습니다.
+   - **키가 없으면 모의 모드**로 동작합니다. 외부로 아무것도 보내지 않고, 화면과 흐름을 예시 결과로 확인할 수 있습니다.
+4. ZBTI 탭에서 **이 채팅 담기**를 누르고, 분석하고 싶은 부분을 위아래로 스크롤하며 읽습니다. 다른 채팅에서도 반복할 수 있습니다.
+5. **ZBTI 분석 시작** → 전송 범위를 확인하고 **동의하고 분석**을 누릅니다 (동의는 처음 한 번).
+6. 결과에서 **아바타 다듬기**로 아바타를 고치고, **Mirror Chat을 시작할까요?** 로 대화를 시작합니다.
+7. 설정 탭에서 저장된 데이터를 지우거나 동의를 철회할 수 있습니다.
+
+## 개인정보와 데이터
+
+- **보내는 것** (동의 후, 선택한 AI 서비스로만): 내가 쓴 메시지 전부, 각 메시지 바로 앞의 캐릭터 대사·해설 한 줄(300자까지), 채팅 제목. Mirror Chat에서는 아바타 설정과 최근 대화 20턴.
+- **보내지 않는 것**: 채팅방 주소, 제타 계정 정보, 쿠키·토큰, API 키(인증 헤더 외).
+- **저장 위치**: 모든 데이터와 API 키는 이 브라우저의 확장 프로그램 저장소에만 있습니다. 별도 서버가 없습니다.
+- 담을 수 있는 분량은 전체 60,000자입니다.
+- Gemini 무료 등급은 보낸 내용이 Google 서비스 개선에 쓰일 수 있습니다. 동의 화면에도 표시됩니다.
+- 제타의 비공개 API나 인증 정보에 접근하지 않고, 화면에 보이는 내용만 읽습니다.
+
+## 알려진 한계
+
+- **비주얼 노벨은 부분 지원**입니다. 화면에 표시된 대사를 화자와 함께 담지만, 지난 대사는 화면에 남지 않아 담기를 누른 뒤 표시된 대사만 모입니다. 비주얼 노벨에서 내 대사와 캐릭터 대사를 구분하는 방법은 아직 검증하지 않았습니다.
+- 제타 화면 구조가 바뀌면 채팅을 읽지 못할 수 있습니다. 이때는 "채팅을 읽지 못했어요" 안내가 나옵니다.
+- 화면에서 직접 고친 캐릭터 대사는 원래 대사와 구분되지 않아, 분석에 섞일 수 있습니다.
+- Gemini 무료 등급은 사용량이 몰리면 응답이 늦거나 실패할 수 있습니다. 다시 시도해 주세요.
 
 ## 개발
 
-Node.js 20 이상이 필요하다.
-
 ```bash
-npm install
-npm run dev       # 개발 모드 (크롬이 확장 프로그램을 불러온 상태로 열림)
-npm run build     # .output/chrome-mv3 에 빌드
-npm run compile   # 타입 검사
-npm test          # 테스트
+npm run dev          # 개발 모드
+npm run build        # 배포 빌드 (.output/chrome-mv3)
+npm run zip          # 배포 zip
+npm run compile      # 타입 검사
+npm test             # 단위 테스트 (외부 호출 없음)
+GEMINI_API_KEY=... npm run test:live   # 실제 Gemini 호출 테스트 (합성 대화)
 ```
 
-## 크롬에 직접 불러오기
+```text
+entrypoints/
+├── background.ts        # 요청 처리 (Message Router), 리더 메시지 수신
+├── scene.content.ts     # Chat Reader (제타 채팅 iframe 안)
+├── zeta.content.ts      # 제타 페이지: 탭 주소·제목 제공
+└── sidepanel/           # 사이드 패널 UI (React)
+lib/
+├── contract/            # 화면 ↔ core 메시지 계약, 데이터 모델
+├── core/                # 라우터, 저장소, 수집, 분석, Mirror Chat, Consent Gate
+├── llm/                 # Gemini · Claude · mock 어댑터, 프롬프트, 응답 검사
+└── reader/              # 제타 화면 읽기
+tests/                   # 단위·화면·실호출 테스트 (tests/README.md)
+```
 
-1. `npm run build`
-2. 크롬에서 `chrome://extensions` 열기 → 오른쪽 위 **개발자 모드** 켜기
-3. **압축해제된 확장 프로그램을 로드합니다** → `.output/chrome-mv3` 폴더 선택 (숨김 폴더: 선택 창에서 `Cmd + Shift + .`로 표시)
-4. 제타(zeta-ai.io)를 연 뒤 툴바의 ZETA MIRROR 아이콘을 누르면 사이드 패널이 열린다.
-5. 코드를 바꾼 뒤에는 `npm run build` 후 `chrome://extensions`에서 ZETA MIRROR 카드의 새로고침을 누른다.
+기술 스택: WXT · React 19 · TypeScript · Chrome Manifest V3 · Zod · Vitest
 
-## API 키
+## 개발 방식
 
-LLM API 키는 사용자가 확장 프로그램 설정 화면에서 직접 입력하며, 브라우저에만 저장된다. 저장소와 `.env`에 키를 넣지 않는다.
+Lightweight Unified Process(Inception → Elaboration → Construction → Transition)로 진행했고, 요구사항·설계 산출물과 결정 기록은 [docs 저장소](https://github.com/zeta-mirror/docs)에 있습니다. Claude Code가 설계·구현을 맡고 개발자가 결정·검증·리뷰를 했습니다. Codex 교차 리뷰는 일정상 2026-12-05에 사후 리뷰로 진행합니다.

@@ -11,7 +11,7 @@ function makeDeps(url: string | undefined) {
   const sent: unknown[] = [];
   let n = 0;
   const deps: HandlerDeps = {
-    getTabUrl: async () => url,
+    getTabInfo: async () => ({ url, title: '[GL] 강이현 - 제타' }),
     sendToTab: async (_tabId, message) => {
       sent.push(message);
     },
@@ -45,7 +45,7 @@ describe('chats', () => {
     expect(result.ok).toBe(true);
     const chats = await read('chats');
     expect(chats).toHaveLength(1);
-    expect(chats[0]).toMatchObject({ id: 'chat-1', mode: 'chat', roomId: ROOM, status: 'collecting' });
+    expect(chats[0]).toMatchObject({ id: 'chat-1', mode: 'chat', roomId: ROOM, status: 'collecting', title: '[GL] 강이현' });
     expect(sent).toEqual([{ type: 'reader/start', payload: { chatId: 'chat-1' } }]);
     // UI 요약에는 roomId와 메시지 원문이 없다
     if (result.ok) expect(result.data).not.toHaveProperty('roomId');

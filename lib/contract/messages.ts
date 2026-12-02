@@ -78,7 +78,9 @@ export type ReaderMessage =
   | { type: 'reader/start'; payload: { chatId: string } }
   | { type: 'reader/stop'; payload: { chatId: string } }
   | { type: 'reader/messages'; payload: { chatId: string; source: { mode: ChatMode; title: string }; messages: CollectedMessage[] } }
-  | { type: 'reader/error'; payload: { chatId: string; code: Extract<ErrorCode, 'NOT_ZETA_CHAT' | 'READER_FAILED'> } };
+  | { type: 'reader/error'; payload: { chatId: string; code: Extract<ErrorCode, 'NOT_ZETA_CHAT' | 'READER_FAILED'> } }
+  /** 개발 진단: 화면 구조 요약만 (텍스트 내용 없음) */
+  | { type: 'reader/debug'; payload: { host: string; summary: unknown } };
 
 /** UI에서 background로 타입 안전하게 요청을 보낸다. */
 export async function request<T extends RequestType>(type: T, payload: RequestPayload<T>): Promise<Result<ResponseData<T>>> {

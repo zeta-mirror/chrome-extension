@@ -10,18 +10,20 @@ import { parseZetaChatUrl } from './zeta-url';
 
 /** 테스트에서 바꿔 끼울 수 있는 브라우저 의존성 */
 export interface HandlerDeps {
-  getTabUrl(tabId: number): Promise<string | undefined>;
+  getTabInfo(tabId: number): Promise<{ url?: string; title?: string }>;
   sendToTab(tabId: number, message: unknown): Promise<void>;
   now(): string;
   newId(): string;
 }
 
 export const browserDeps: HandlerDeps = {
-  async getTabUrl(tabId) {
+  async getTabInfo(tabId) {
+    // tabs 권한 없이: 제타 페이지(top frame)의 content script에게 주소와 제목을 묻는다.
     try {
-      return (await browser.tabs.get(tabId)).url;
+      const info = (await browser.tabs.sendMessage(tabId, { type: 'zeta/location' }, { frameId: 0 })) as { url?: unknown; title?: unknown };
+      return { url: typeof info?.url === 'string' ? info.url : undefined, title: typeof info?.title === 'string' ? info.title : undefined };
     } catch {
-      return undefined;
+      return {}; // 제타 페이지가 아니면 content script가 없다
     }
   },
   async sendToTab(tabId, message) {
@@ -49,6 +51,12 @@ export function toSettingsView(settings: Settings): SettingsView {
   };
 }
 
+/** 탭 제목 "[GL] 강이현 - 제타"에서 채팅 제목만 남긴다 */
+export function chatTitle(tabTitle?: string): string {
+  const title = (tabTitle ?? '').replace(/\s*[-|]\s*제타\s*$/, '').trim().slice(0, 60);
+  return title === '제타' ? '' : title; // 비주얼 노벨 탭은 제목이 "제타"뿐이다
+}
+
 function totalChars(chats: CollectedChat[]): number {
   return chats.reduce((sum, chat) => sum + chat.charCount, 0);
 }
@@ -64,7 +72,8 @@ export const handlers: HandlerMap = {
   'chats/list': async () => (await read('chats')).map(toSummary),
 
   'chats/addCurrent': async ({ tabId }, deps) => {
-    const location = parseZetaChatUrl(await deps.getTabUrl(tabId));
+    const info = await deps.getTabInfo(tabId);
+    const location = parseZetaChatUrl(info.url);
     if (!location) throw new AppFailure('NOT_ZETA_CHAT');
 
     const chats = await read('chats');
@@ -74,13 +83,14 @@ export const handlers: HandlerMap = {
     let chat = chats.find((c) => c.roomId === location.roomId);
     if (chat) {
       chat.status = 'collecting';
+      chat.title ||= chatTitle(info.title);
       chat.updatedAt = now;
     } else {
       chat = {
         id: deps.newId(),
         mode: location.mode,
         roomId: location.roomId,
-        title: '',
+        title: chatTitle(info.title),
         status: 'collecting',
         messages: [],
         charCount: 0,
@@ -186,6 +196,20 @@ export const handlers: HandlerMap = {
   'mirror/start': notReady,
   'mirror/send': notReady,
 };
+
+/** 상한 도달 시 수집 중인 모든 리더를 멈춘다 */
+export async function stopAllReaders(deps: HandlerDeps = browserDeps): Promise<void> {
+  const chats = await read('chats');
+  let changed = false;
+  for (const chat of chats) {
+    if (chat.status === 'collecting') {
+      chat.status = 'limit';
+      changed = true;
+    }
+  }
+  if (changed) await write('chats', chats);
+  for (const chatId of [...collectingTabs.keys()]) await stopReader(chatId, deps);
+}
 
 async function stopReader(chatId: string, deps: HandlerDeps): Promise<void> {
   const tabId = collectingTabs.get(chatId);

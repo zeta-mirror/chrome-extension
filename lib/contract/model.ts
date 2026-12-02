@@ -15,6 +15,8 @@ export interface CollectedMessage {
   speaker: Speaker;
   name?: string;
   text: string;
+  /** 화면 순서 (일반 채팅: data-index 기반). 위로 스크롤해 나중에 담긴 메시지도 제자리에 둔다. */
+  order?: number;
 }
 
 export interface CollectedChat {
@@ -24,6 +26,8 @@ export interface CollectedChat {
   roomId: string;
   title: string;
   status: 'collecting' | 'stopped' | 'limit';
+  /** 마지막 읽기 오류 (화면 구조를 못 읽음 등) */
+  error?: 'NOT_ZETA_CHAT' | 'READER_FAILED';
   messages: CollectedMessage[];
   charCount: number;
   createdAt: string;

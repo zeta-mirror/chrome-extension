@@ -1,5 +1,5 @@
 // LLM 제공자 어댑터 인터페이스 (message-contract.md 6장).
-import type { AvatarProfile, Evidence, MirrorTurn, ProviderId, ZbtiResult } from '@/lib/contract/model';
+import type { AvatarProfile, MirrorTurn, ProviderId } from '@/lib/contract/model';
 
 /** LLM으로 보내는 채팅 (data-model.md 5장 규칙을 적용한 뒤의 형태) */
 export interface AnalysisChatInput {
@@ -13,12 +13,11 @@ export interface AnalysisInput {
   chats: AnalysisChatInput[];
 }
 
+/** 어댑터는 원본 JSON만 돌려준다. 검사·정리는 core의 normalizeAnalysis가 한다. */
 export interface AnalysisOutput {
   model: string;
   modelVersion?: string;
-  zbti: ZbtiResult;
-  evidence: Evidence[];
-  avatar: AvatarProfile;
+  raw: unknown;
 }
 
 export interface MirrorReplyInput {

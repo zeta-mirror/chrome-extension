@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { AppError } from '@/lib/contract/messages';
 import { request } from '@/lib/contract/messages';
 import type { AvatarState, MirrorTurn } from '@/lib/contract/model';
+import { emblemDataUrl } from '@/lib/avatar/emblem';
 import { ErrorBanner, Spinner } from '../ui';
 
-export function MirrorView({ avatar, providerName, onNeedConsent, onGoSettings, onGoZbti }: {
+export function MirrorView({ avatar, code, providerName, onNeedConsent, onGoSettings, onGoZbti }: {
   avatar: AvatarState | null;
+  code: string;
   providerName: string;
   onNeedConsent: () => Promise<void>;
   onGoSettings: () => void;
@@ -88,9 +90,12 @@ export function MirrorView({ avatar, providerName, onNeedConsent, onGoSettings, 
 
   return (
     <section className="mirror">
-      <div className="mirror-head">
-        <b>{avatar.current.name}</b>
-        <span className="muted small">{avatar.current.personality.join(' · ')}</span>
+      <div className="mirror-head avatar-row">
+        <img className="avatar-img small" src={emblemDataUrl(code, avatar.current)} alt={`${avatar.current.name} 아바타`} />
+        <div>
+          <b>{avatar.current.name}</b>
+          <div className="muted small">{avatar.current.personality.join(' · ')}</div>
+        </div>
       </div>
       <div className="messages">
         {turns.length === 0 && ready && <p className="empty">{avatar.current.relationship || '나를 닮은 또 다른 나에게 먼저 말을 걸어 보세요.'}</p>}

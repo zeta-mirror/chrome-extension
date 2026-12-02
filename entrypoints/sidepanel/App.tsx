@@ -118,13 +118,14 @@ export default function App() {
               onReanalyze={() => setStep('collect')}
             />
           )}
-          {step === 'avatar' && avatar && <AvatarEditor avatar={avatar} onSaved={setAvatar} onClose={() => setStep('result')} />}
+          {step === 'avatar' && avatar && <AvatarEditor avatar={avatar} code={analysis?.zbti.code ?? ''} onSaved={setAvatar} onClose={() => setStep('result')} />}
         </>
       )}
 
       {tab === 'mirror' && (
         <MirrorView
           avatar={avatar}
+          code={analysis?.zbti.code ?? ''}
           providerName={settings ? PROVIDER_NAME[settings.provider] : ''}
           onNeedConsent={giveMirrorConsent} onGoSettings={() => setTab('settings')} onGoZbti={() => setTab('zbti')} />
       )}

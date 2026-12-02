@@ -11,26 +11,3 @@ body {
   padding: 16px;
 }
 
-.poc {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid #8884;
-}
-
-.poc input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 6px;
-}
-
-.poc .row {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.poc pre {
-  white-space: pre-wrap;
-  word-break: break-all;
-  font-size: 12px;
-}

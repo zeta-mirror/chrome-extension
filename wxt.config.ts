@@ -6,8 +6,9 @@ export default defineConfig({
   manifest: {
     name: 'ZETA MIRROR',
     description: '제타 대화로 플레이 성향(ZBTI)을 찾고, 나를 닮은 아바타와 대화합니다. 스캐터랩 공식 제품이 아닙니다.',
-    // 최소 권한: 사이드 패널, 로컬 저장소. LLM API 호스트 권한은 docs#17 결정 후 추가한다.
+    // 최소 권한: 사이드 패널, 로컬 저장소, Claude API 호출(사용자 키, docs#17).
     permissions: ['sidePanel', 'storage'],
+    host_permissions: ['https://api.anthropic.com/*'],
     action: {},
   },
 });

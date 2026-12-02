@@ -1,0 +1,41 @@
+name: Documentation
+description: 요구사항·설계 산출물 또는 문서 작업
+title: "[Docs] "
+labels: ["type:docs"]
+projects: ["zeta-mirror/1"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: 작성할 산출물과 파일 경로를 적는다.
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: 입력 자료(선행 산출물, Notion 기획 등)와 작성 범위
+  - type: textarea
+    id: todo
+    attributes:
+      label: TO-DO
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: 완료를 판단할 수 있는 검증 가능한 조건
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: 선행 Issue 번호 (예 #3). 없으면 '없음'
+      placeholder: "- #"

@@ -6,8 +6,28 @@
 
 스캐터랩 Product Engineer 채용 사전과제로 만든 **비공식 개인 프로젝트**이며, 스캐터랩의 공식 제품이 아닙니다.
 
-- 설계 문서: [zeta-mirror/docs](https://github.com/zeta-mirror/docs)
-- 작업 관리: [GitHub Project](https://github.com/orgs/zeta-mirror/projects/1)
+| 바로가기 | |
+| --- | --- |
+| 설치 파일 | [최신 Release (zip)](https://github.com/zeta-mirror/chrome-extension/releases/latest) |
+| 설치 · 실행 방법 | 이 문서의 [빠른 시작](#빠른-시작-3분) · [설치](#설치) · [실행 방법](#실행-방법) |
+| 설계 문서 · 개발 기록 | [zeta-mirror/docs](https://github.com/zeta-mirror/docs) |
+| 작업 관리 | [GitHub Project](https://github.com/orgs/zeta-mirror/projects/1) |
+
+## 빠른 시작 (3분)
+
+API 키 없이 바로 확인할 수 있습니다 (모의 모드: 외부로 아무것도 보내지 않음).
+
+1. [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest)에서 `zeta-mirror-1.0.0-chrome.zip`을 받아 압축을 풉니다.
+2. 크롬 `chrome://extensions` → **개발자 모드** 켜기 → **압축해제된 확장 프로그램을 로드합니다** → 압축을 푼 폴더 선택
+3. [zeta-ai.io](https://zeta-ai.io)에서 채팅을 열고 툴바의 ZETA MIRROR 아이콘 → **이 채팅 담기** → 채팅을 조금 스크롤
+4. **ZBTI 분석 시작** → 결과 확인 → **Mirror Chat을 시작할까요?**
+
+실제 AI로 분석하려면 설정 탭에 Gemini API 키를 넣으세요 ([실행 방법](#실행-방법) 3번).
+
+<p>
+  <img src="docs/screenshots/mirror-chat.png" alt="Mirror Chat 화면" width="320" />
+  <img src="docs/screenshots/settings.png" alt="설정 화면" width="320" />
+</p>
 
 ## 주요 기능
 

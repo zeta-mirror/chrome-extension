@@ -3,6 +3,7 @@
 import type { RequestPayload, RequestType, ResponseData } from '@/lib/contract/messages';
 import type { ChatSummary, CollectedChat, ProviderId, Settings, SettingsView, StoredDataSummary } from '@/lib/contract/model';
 import { COLLECT_CHAR_LIMIT } from '@/lib/contract/model';
+import { buildPreview, runAnalysis, validateAvatar } from './analysis';
 import { AppFailure } from './errors';
 import { read, update, write } from './store';
 import { parseZetaChatUrl } from './zeta-url';
@@ -161,11 +162,27 @@ export const handlers: HandlerMap = {
     return null;
   },
 
-  'analysis/preview': notReady,
-  'analysis/run': notReady,
+  'analysis/preview': async () => buildPreview(await read('chats'), await read('settings')),
+
+  'analysis/run': async (_payload, deps) => {
+    const { result, avatar } = await runAnalysis(await read('chats'), await read('settings'), deps);
+    await write('analysis', result);
+    await write('avatar', avatar);
+    await write('mirror', null); // 새 아바타로 대화를 새로 시작한다
+    return result;
+  },
+
   'analysis/latest': async () => read('analysis'),
+
   'avatar/get': async () => read('avatar'),
-  'avatar/save': notReady,
+
+  'avatar/save': async ({ profile }, deps) => {
+    const avatar = await read('avatar');
+    if (!avatar) throw new AppFailure('NO_AVATAR');
+    const next = { ...avatar, current: validateAvatar(profile), updatedAt: deps.now() };
+    await write('avatar', next);
+    return next;
+  },
   'mirror/start': notReady,
   'mirror/send': notReady,
 };

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- 거울: 둥근 틀 안에서 마주 보는 두 얼굴 실루엣 -->
+  <ellipse cx="64" cy="60" rx="34" ry="42" fill="none" stroke="#fff" stroke-width="7"/>
+  <path d="M64 22 V98" stroke="#ffffff88" stroke-width="3" stroke-dasharray="6 5"/>
+  <circle cx="49" cy="54" r="9" fill="#fff"/>
+  <circle cx="79" cy="54" r="9" fill="#ffffffaa"/>
+  <path d="M36 82 Q49 66 62 82 Z" fill="#fff"/>
+  <path d="M66 82 Q79 66 92 82 Z" fill="#ffffffaa"/>
+  <rect x="52" y="102" width="24" height="12" rx="4" fill="#fff"/>
+</svg>

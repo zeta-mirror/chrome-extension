@@ -156,6 +156,36 @@ ZBTI 유형(4글자)과 4축 막대, 그리고 **분석 근거**로 내가 실�
 
 **설정** 탭에서 담긴 채팅·결과·아바타·대화 기록을 지우거나 외부 전송 동의를 철회할 수 있습니다.
 
+## 아키텍처
+
+별도 서버 없이 브라우저 안에서 동작합니다. 외부로 나가는 것은 동의한 범위의 분석 요청뿐입니다.
+
+```mermaid
+flowchart LR
+  subgraph browser["브라우저 안 · 별도 서버 없음"]
+    direction LR
+    subgraph collect["① 채팅 담기 · 외부로 보내지 않음"]
+      direction LR
+      zeta["제타 채팅 화면<br/>iframe"] --> reader["Chat Reader<br/>보이는 메시지만"] --> store1[("브라우저 저장소<br/>담은 채팅")]
+    end
+    subgraph request["② 분석 요청 · 동의한 범위만 전송"]
+      direction LR
+      panel["사이드 패널<br/>분석 요청"] --> consent["Consent Gate<br/>전송 범위 확인"] --> gateway["LLM Gateway<br/>제공자 어댑터"]
+    end
+    subgraph response["③ 응답 처리"]
+      direction RL
+      check["응답 검사<br/>Zod · 인용 대조"] --> store2[("결과 저장<br/>브라우저 저장소")] --> view["화면 표시<br/>ZBTI · 아바타 · 방"]
+    end
+  end
+  ai["외부 AI · 동의 후에만<br/>Gemini API 또는 Claude"]
+  gateway --> ai --> check
+
+  classDef ext fill:#6728FF,color:#fff,stroke:#6728FF
+  class ai ext
+```
+
+모든 요청은 백그라운드의 Message Router를 거칩니다. 저장된 API 키는 백그라운드에만 있고, 화면에는 앞 4자리만 가려서 보여 줍니다.
+
 ## 개인정보와 데이터
 
 - **보내는 것** (동의 후, 선택한 AI 서비스로만): 내가 쓴 메시지 전부, 각 메시지 바로 앞의 캐릭터 대사·해설 한 줄(300자까지), 채팅 제목. Mirror Chat에서는 아바타 설정과 최근 대화 20턴.

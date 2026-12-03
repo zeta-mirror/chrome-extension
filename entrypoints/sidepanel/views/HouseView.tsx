@@ -142,9 +142,13 @@ export function HouseView({ avatar, code, onGoZbti }: { avatar: AvatarState | nu
         <h3>
           {avatar.current.name}의 {THEME_NAMES[house.theme]}
         </h3>
-        <span className="chip">AI 추천 · {THEME_NAMES[house.recommended]}</span>
+        <span className="chip">{house.themeReason ? `AI 추천 · ${THEME_NAMES[house.recommended]}` : '기본 테마'}</span>
       </div>
-      {house.themeReason && <p className="muted small">“{house.themeReason}”</p>}
+      {house.themeReason ? (
+        <p className="muted small">“{house.themeReason}”</p>
+      ) : (
+        <p className="hint">이전 버전에서 만든 방이라 AI 추천 테마가 없어요. ZBTI 탭에서 다시 분석하면 채팅 분위기에 맞는 방으로 꾸며져요.</p>
+      )}
 
       <div className="house-stage" style={{ background: `linear-gradient(160deg, ${look.stage[0]}, ${look.stage[1]})` }}>
         <div className="room-px" onClick={onRoomClick} role="application" aria-label={`${THEME_NAMES[house.theme]} 방. 가구를 눌러 고르고, 빈 곳을 눌러 옮겨요.`}>
@@ -257,7 +261,7 @@ export function HouseView({ avatar, code, onGoZbti }: { avatar: AvatarState | nu
           {ROOM_THEMES.map((t) => (
             <option key={t} value={t}>
               {THEME_NAMES[t]}
-              {t === house.recommended ? ' (AI 추천)' : ''}
+              {house.themeReason && t === house.recommended ? ' (AI 추천)' : ''}
             </option>
           ))}
         </select>
@@ -265,7 +269,7 @@ export function HouseView({ avatar, code, onGoZbti }: { avatar: AvatarState | nu
           이 테마로 꾸미기
         </button>
         <button className="ghost small" onClick={() => void reset(house.recommended)}>
-          AI 추천 배치로
+          {house.themeReason ? 'AI 추천 배치로' : '기본 배치로'}
         </button>
       </div>
       <ErrorBanner error={error} />

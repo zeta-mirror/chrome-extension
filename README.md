@@ -17,7 +17,7 @@
 
 API 키 없이 바로 확인할 수 있습니다 (모의 모드: 외부로 아무것도 보내지 않음).
 
-1. [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest)에서 `zeta-mirror-1.1.0-chrome.zip`을 받아 압축을 풉니다.
+1. [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest)에서 `zeta-mirror-1.2.0-chrome.zip`을 받아 압축을 풉니다.
 2. 크롬 `chrome://extensions` → **개발자 모드** 켜기 → **압축해제된 확장 프로그램 로드** → 압축을 푼 폴더 선택 ([그림으로 보기](#설치))
 3. [zeta-ai.io](https://zeta-ai.io)에서 **채팅방 하나에 들어가** 툴바의 ZETA MIRROR 아이콘 → **이 채팅 담기** → 채팅을 조금 스크롤
 4. **ZBTI 분석 시작** → 결과 확인 → **Mirror** 탭에서 대화, **My House** 탭에서 방 꾸미기
@@ -45,7 +45,7 @@ API 키 없이 바로 확인할 수 있습니다 (모의 모드: 외부로 아�
 | 분석 근거 | 결과마다 실제로 내가 쓴 메시지를 인용해 보여줍니다 (AI가 지어낸 인용은 걸러냅니다) |
 | My Avatar | 성향을 닮은 캐릭터 프로필(이름, 성격, 말투, 외모, 관계·상황, 세계관)과 ZBTI에 따라 머리·눈매·소품이 달라지는 **픽셀 아트 아바타**를 그립니다. 프로필은 자유롭게 고치고, **내 사진을 프로필로** 설정할 수도 있습니다 (사진은 브라우저에만 저장, AI로 보내지 않음) |
 | Mirror Chat | 다듬은 아바타와 대화합니다. 고친 설정은 다음 응답부터 반영됩니다 |
-| My House | 분석할 때 AI가 채팅 속 기억에 남는 장면을 **추억 아이템**으로 만들고, 벽 액자·선반·바닥 가구처럼 놓아 **나만의 방**을 꾸밉니다 (추가 외부 전송 없음) |
+| My House | 분석할 때 AI가 채팅 분위기에 맞는 방 테마를 고르고, 채팅 속 기억에 남는 장면을 **추억 아이템**으로 만듭니다. 픽셀 아트 방에 가구와 추억 소품을 놓아 **나만의 방**을 꾸밉니다 (추가 외부 전송 없음) |
 | 데이터 관리 | 담긴 채팅·결과·아바타·대화 기록을 보고 지울 수 있고, 외부 전송 동의를 철회할 수 있습니다 |
 
 ZBTI 4축: **전개** L 주도형 / F 동행형 · **관심** E 감정형 / P 서사형 · **표현** R 롤플형 / T 대화형 · **태도** S 다정형 / K 장난형
@@ -60,7 +60,7 @@ Chrome(데스크톱) 최신 버전이 필요합니다.
 
 [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest) 아래쪽 **Assets**에서 `zeta-mirror-<버전>-chrome.zip`을 내려받아 압축을 풉니다. Source code가 아니라 이 zip 파일을 받아야 합니다.
 
-<img src="docs/screenshots/install-1-release.png" alt="Releases 페이지 Assets에서 zeta-mirror-1.1.0-chrome.zip 선택" width="720" />
+<img src="docs/screenshots/install-1-release.png" alt="Releases 페이지 Assets에서 zeta-mirror-1.2.0-chrome.zip 선택" width="720" />
 
 **2. 개발자 모드 켜기**
 
@@ -78,7 +78,7 @@ Chrome(데스크톱) 최신 버전이 필요합니다.
 
 목록에 **ZETA MIRROR** 카드가 보이면 설치된 것입니다. 툴바의 퍼즐 아이콘에서 ZETA MIRROR를 고정하면 편합니다.
 
-<img src="docs/screenshots/install-4-loaded.png" alt="확장 프로그램 목록에 나타난 ZETA MIRROR 1.1.0 카드" width="480" />
+<img src="docs/screenshots/install-4-loaded.png" alt="확장 프로그램 목록에 나타난 ZETA MIRROR 1.2.0 카드" width="480" />
 
 ### 방법 B. 소스에서 빌드
 

@@ -56,12 +56,29 @@ Chrome(데스크톱) 최신 버전이 필요합니다.
 
 ### 방법 A. 배포 파일로 설치 (빌드 불필요)
 
-1. [Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest)에서 `zeta-mirror-<버전>-chrome.zip`을 내려받아 압축을 풉니다.
-2. 크롬 주소창에 `chrome://extensions`를 입력하고, 오른쪽 위 **개발자 모드**를 켭니다 (아래 그림 ①).
-3. **압축해제된 확장 프로그램 로드**를 누르고 (그림 ②), 압축을 푼 폴더(`manifest.json`이 들어 있는 폴더)를 선택합니다. 크롬 버전에 따라 버튼 이름이 "압축해제된 확장 프로그램을 로드합니다"일 수 있습니다.
-4. 목록에 **ZETA MIRROR** 카드가 보이면 설치된 것입니다 (그림 ③). 툴바의 퍼즐 아이콘에서 ZETA MIRROR를 고정하면 편합니다.
+**1. 설치 파일 내려받기**
 
-<img src="docs/screenshots/install-extensions.png" alt="chrome://extensions 화면: ① 개발자 모드 켜기 ② 압축해제된 확장 프로그램 로드 ③ 설치된 ZETA MIRROR" width="720" />
+[Releases](https://github.com/zeta-mirror/chrome-extension/releases/latest) 아래쪽 **Assets**에서 `zeta-mirror-<버전>-chrome.zip`을 내려받아 압축을 풉니다. Source code가 아니라 이 zip 파일을 받아야 합니다.
+
+<img src="docs/screenshots/install-1-release.png" alt="Releases 페이지 Assets에서 zeta-mirror-1.1.0-chrome.zip 선택" width="720" />
+
+**2. 개발자 모드 켜기**
+
+크롬 주소창에 `chrome://extensions`를 입력하고, 오른쪽 위 **개발자 모드**를 켭니다.
+
+<img src="docs/screenshots/install-2-devmode.png" alt="chrome://extensions 오른쪽 위 개발자 모드 스위치" width="720" />
+
+**3. 압축해제된 확장 프로그램 로드**
+
+개발자 모드를 켜면 나타나는 **압축해제된 확장 프로그램 로드**를 누르고, 압축을 푼 폴더(`manifest.json`이 들어 있는 폴더)를 선택합니다. 크롬 버전에 따라 버튼 이름이 "압축해제된 확장 프로그램을 로드합니다"일 수 있습니다.
+
+<img src="docs/screenshots/install-3-load.png" alt="압축해제된 확장 프로그램 로드 버튼" width="720" />
+
+**4. 설치 확인**
+
+목록에 **ZETA MIRROR** 카드가 보이면 설치된 것입니다. 툴바의 퍼즐 아이콘에서 ZETA MIRROR를 고정하면 편합니다.
+
+<img src="docs/screenshots/install-4-loaded.png" alt="확장 프로그램 목록에 나타난 ZETA MIRROR 1.1.0 카드" width="480" />
 
 ### 방법 B. 소스에서 빌드
 
